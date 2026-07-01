@@ -7,50 +7,57 @@ CLONE_DIR="$HOME/.macbook-setup"
 echo "=========================================="
 echo "  MacBook Setup - Bootstrap"
 echo "=========================================="
+echo ""
 
-# Install Xcode Command Line Tools
+# Step 1: Xcode Command Line Tools
 if ! xcode-select -p &>/dev/null; then
-  echo "→ Installing Xcode Command Line Tools..."
+  echo "→ Step 1/5: Installing Xcode Command Line Tools..."
   xcode-select --install
-  echo "  Press any key after the installation completes..."
+  echo ""
+  echo "  A dialog box will appear. Click 'Install' and wait."
+  echo "  Press any key here AFTER it finishes..."
   read -n 1 -s
+else
+  echo "→ Step 1/5: Xcode Command Line Tools ✓ (already installed)"
 fi
 
-# Install Homebrew
+# Step 2: Homebrew
 if ! command -v brew &>/dev/null; then
-  echo "→ Installing Homebrew..."
+  echo "→ Step 2/5: Installing Homebrew..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   eval "$(/opt/homebrew/bin/brew shellenv)"
+else
+  echo "→ Step 2/5: Homebrew ✓ (already installed)"
 fi
 
-# Install Ansible
+# Step 3: Ansible
 if ! command -v ansible-playbook &>/dev/null; then
-  echo "→ Installing Ansible..."
+  echo "→ Step 3/5: Installing Ansible..."
   brew install ansible
+else
+  echo "→ Step 3/5: Ansible ✓ (already installed)"
 fi
 
-# Install required Ansible collections
-echo "→ Installing Ansible Galaxy collections..."
-ansible-galaxy collection install community.general
+# Install required Ansible collection
+ansible-galaxy collection install community.general --force-with-deps 2>/dev/null
 
-# Clone the repo
+# Step 4: Clone repo
 if [ -d "$CLONE_DIR" ]; then
-  echo "→ Updating existing repo..."
+  echo "→ Step 4/5: Updating repo..."
   git -C "$CLONE_DIR" pull
 else
-  echo "→ Cloning $REPO..."
+  echo "→ Step 4/5: Cloning repo..."
   git clone "https://github.com/$REPO.git" "$CLONE_DIR"
 fi
 
-# Run the playbook locally
-echo "→ Running playbook..."
+# Step 5: Run Ansible
+echo "→ Step 5/5: Running playbook (this will take a while)..."
+echo ""
 cd "$CLONE_DIR"
-ansible-playbook site.yml \
-  -e target_ip=127.0.0.1 \
-  -e target_user="$(whoami)" \
-  --connection=local
+ansible-playbook site.yml
 
 echo ""
 echo "=========================================="
-echo "  Done! See post-setup checklist in README"
+echo "  All done! Check the post-setup steps"
+echo "  in the README for what to do next."
 echo "=========================================="

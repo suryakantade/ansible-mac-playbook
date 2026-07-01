@@ -1,6 +1,6 @@
 ---
 - name: Set up new MacBook
-  hosts: new_macbook
+  hosts: localhost
   gather_facts: true
 
   vars_files:
