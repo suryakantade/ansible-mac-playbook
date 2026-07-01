@@ -1,0 +1,248 @@
+---
+# Homebrew taps
+homebrew_taps:
+  - homebrew/cask-fonts
+
+# Core CLI tools (frequently used)
+homebrew_packages:
+  - awscli
+  - bash
+  - bash-completion
+  - coreutils
+  - diffutils
+  - git
+  - git-lfs
+  - jq
+  - yq
+  - neovim
+  - vim
+  - tmux
+  - tree
+  - watch
+  - the_silver_searcher
+  - rsync
+  - ssh-copy-id
+  - nano
+  - telnet
+  - ffmpeg
+  - terminal-notifier
+  - curl
+  - wget
+  - gnupg
+  - mas
+
+# Modern CLI replacements
+modern_cli_packages:
+  - bat          # better cat with syntax highlighting
+  - fd           # better find
+  - ripgrep      # better grep (rg)
+  - fzf          # fuzzy finder
+  - eza          # better ls (successor to exa)
+  - git-delta    # better git diff
+  - zoxide       # better cd (z)
+  - tldr         # simplified man pages
+  - htop         # interactive process viewer
+  - btop         # modern resource monitor
+  - ncdu         # disk usage analyzer
+  - dust         # better du
+  - duf          # better df
+  - glow         # terminal markdown viewer
+  - httpie       # modern curl alternative
+  - lazygit      # git TUI
+  - lazydocker   # docker TUI
+  - direnv       # per-directory env vars
+  - shellcheck   # shell script linter
+
+# DevOps / Cloud / Infra
+devops_packages:
+  - terraform
+  - terraform-docs
+  - tfenv
+  - tflint
+  - checkov
+  - vault
+  - helm
+  - k9s
+  - kind
+  - kubectx
+  - minikube
+  - stern
+  - dive
+  - docker-completion
+  - prometheus
+  - okta-aws-cli
+  - gh            # GitHub CLI
+  - act           # run GitHub Actions locally
+  - trivy         # container security scanner
+  - kustomize     # Kubernetes config management
+  - argocd        # GitOps CD
+  - hadolint      # Dockerfile linter
+
+# Networking & Security
+network_packages:
+  - nmap
+  - mtr
+  - iperf3
+  - wireguard-tools
+
+# Programming languages & build tools
+language_packages:
+  - go
+  - pyenv
+  - python@3.11
+  - openjdk@21
+  - maven
+  - bazelisk
+  - perl
+  - yarn
+  - jsonnet
+  - jsonnet-bundler
+  - jupyterlab
+  - fnm           # fast Node version manager
+  - rustup        # Rust toolchain installer
+  - cmake
+  - protobuf
+
+# Zsh plugins
+zsh_packages:
+  - zsh-autosuggestions
+  - zsh-completions
+  - zsh-syntax-highlighting
+
+# Cask apps - Development
+cask_dev_apps:
+  - visual-studio-code
+  - intellij-idea
+  - iterm2
+  - warp
+  - sublime-text
+  - android-studio
+  - android-platform-tools
+  - android-sdk
+  - postman
+  - docker
+  - claude-code
+
+# Cask apps - Productivity & Design
+cask_productivity_apps:
+  - figma
+  - krita
+  - rectangle
+  - imageoptim
+  - sim-daltonism
+  - journey
+  - raycast        # spotlight replacement
+  - obsidian       # knowledge base / notes
+  - notion         # team wiki & docs
+  - the-unarchiver # archive extraction
+  - appcleaner     # clean app uninstalls
+  - shottr         # screenshot tool
+
+# Cask apps - System Utilities
+cask_system_apps:
+  - stats          # system monitor in menu bar
+  - hiddenbar      # menu bar manager
+  - monitorcontrol # external display brightness
+  - alt-tab        # Windows-style alt-tab
+  - karabiner-elements  # keyboard customization
+  - topnotch       # hide the notch on MacBook Pro
+
+# Cask apps - Browsers
+cask_browser_apps:
+  - arc
+  - brave-browser
+  - google-chrome
+  - firefox
+
+# Cask apps - Communication
+cask_communication_apps:
+  - slack
+  - zoom
+  - discord
+
+# Cask apps - Media
+cask_media_apps:
+  - vlc
+  - spotify
+  - iina           # modern media player
+
+# Cask apps - Other tools
+cask_other_apps:
+  - github-desktop
+  - ollama
+  - lens
+  - kiro
+  - bitwarden      # password manager
+
+# Cask apps - Fonts
+cask_fonts:
+  - font-fira-code
+  - font-source-code-pro
+  - font-victor-mono
+  - font-iosevka
+  - font-roboto-mono
+  - font-inconsolata
+  - font-open-sans
+  - font-anonymous-pro
+  - font-sudo
+  - font-jetbrains-mono
+  - font-hack-nerd-font
+  - font-meslo-lg-nerd-font
+
+# JetBrains IDEs (installed via Toolbox or standalone cask)
+cask_jetbrains_apps:
+  - goland
+  - pycharm-ce
+
+# Java (Azul Zulu for Java 8 compatibility)
+cask_java:
+  - zulu@8
+
+# Python versions to install via pyenv
+pyenv_versions:
+  - "3.11"
+  - "3.12"
+
+# Node.js versions to install via fnm
+node_versions:
+  - "20"
+  - "22"
+
+# Oh My Zsh plugins
+omz_plugins:
+  - git
+  - zsh-autosuggestions
+  - docker
+  - kubectl
+  - terraform
+  - fzf
+
+# VS Code extensions (most commonly used)
+vscode_extensions:
+  - ms-python.python
+  - golang.go
+  - hashicorp.terraform
+  - ms-azuretools.vscode-docker
+  - ms-kubernetes-tools.vscode-kubernetes-tools
+  - eamodio.gitlens
+  - esbenp.prettier-vscode
+  - dbaeumer.vscode-eslint
+  - redhat.vscode-yaml
+  - tamasfe.even-better-toml
+  - streetsidesoftware.code-spell-checker
+  - github.copilot
+
+# Enterprise/managed apps (NOT installable via automation - install manually)
+# - CrowdStrike Falcon
+# - EndpointProtector
+# - GlobalProtect VPN
+# - Cisco Jabber
+# - Okta Verify
+# - Printix Client
+# - Self Service (JAMF)
+# - Privileges
+# - DisplayLink Manager
+# - HP Drivers/Easy Scan
+# - Microsoft Excel (Office 365)
+# - Glean
+# - Kafka IDE

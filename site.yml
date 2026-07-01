@@ -1,0 +1,397 @@
+---
+- name: Set up new MacBook
+  hosts: new_macbook
+  gather_facts: true
+
+  vars_files:
+    - vars/packages.yml
+
+  pre_tasks:
+    - name: Ensure running on macOS
+      ansible.builtin.assert:
+        that: ansible_os_family == "Darwin"
+        fail_msg: "This playbook only runs on macOS"
+
+    - name: Check if Homebrew is installed
+      ansible.builtin.stat:
+        path: /opt/homebrew/bin/brew
+      register: homebrew_check
+
+    - name: Install Homebrew
+      ansible.builtin.shell: |
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      when: not homebrew_check.stat.exists
+      environment:
+        NONINTERACTIVE: "1"
+
+  tasks:
+    # --- Homebrew packages ---
+
+    - name: Add Homebrew taps
+      community.general.homebrew_tap:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ homebrew_taps }}"
+
+    - name: Install core CLI tools
+      community.general.homebrew:
+        name: "{{ homebrew_packages }}"
+        state: present
+
+    - name: Install modern CLI replacements
+      community.general.homebrew:
+        name: "{{ modern_cli_packages }}"
+        state: present
+
+    - name: Install DevOps tools
+      community.general.homebrew:
+        name: "{{ devops_packages }}"
+        state: present
+
+    - name: Install networking & security tools
+      community.general.homebrew:
+        name: "{{ network_packages }}"
+        state: present
+
+    - name: Install programming languages & build tools
+      community.general.homebrew:
+        name: "{{ language_packages }}"
+        state: present
+
+    - name: Install Zsh plugins
+      community.general.homebrew:
+        name: "{{ zsh_packages }}"
+        state: present
+
+    # --- Cask applications ---
+
+    - name: Install development apps (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_dev_apps }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install productivity & design apps (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_productivity_apps }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install system utilities (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_system_apps }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install browsers (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_browser_apps }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install communication apps (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_communication_apps }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install media apps (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_media_apps }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install other tools (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_other_apps }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install fonts (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_fonts }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install JetBrains IDEs (cask)
+      community.general.homebrew_cask:
+        name: "{{ cask_jetbrains_apps }}"
+        state: present
+        install_options: "no-quarantine"
+
+    - name: Install Java 8 (Zulu)
+      community.general.homebrew_cask:
+        name: "{{ cask_java }}"
+        state: present
+        install_options: "no-quarantine"
+
+    # --- Oh My Zsh & shell config ---
+
+    - name: Check if Oh My Zsh is installed
+      ansible.builtin.stat:
+        path: "{{ ansible_env.HOME }}/.oh-my-zsh"
+      register: omz_check
+
+    - name: Install Oh My Zsh
+      ansible.builtin.shell: |
+        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+      when: not omz_check.stat.exists
+
+    - name: Install Powerlevel10k theme
+      ansible.builtin.git:
+        repo: https://github.com/romkatv/powerlevel10k.git
+        dest: "{{ ansible_env.HOME }}/.oh-my-zsh/custom/themes/powerlevel10k"
+        depth: 1
+        version: master
+
+    - name: Install zsh-autosuggestions plugin for Oh My Zsh
+      ansible.builtin.git:
+        repo: https://github.com/zsh-users/zsh-autosuggestions.git
+        dest: "{{ ansible_env.HOME }}/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
+        depth: 1
+        version: master
+
+    - name: Install zsh-syntax-highlighting plugin for Oh My Zsh
+      ansible.builtin.git:
+        repo: https://github.com/zsh-users/zsh-syntax-highlighting.git
+        dest: "{{ ansible_env.HOME }}/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting"
+        depth: 1
+        version: master
+
+    # --- Node.js via fnm ---
+
+    - name: Install Node.js versions via fnm
+      ansible.builtin.shell: |
+        eval "$(fnm env)"
+        fnm install {{ item }}
+      args:
+        executable: /bin/zsh
+      environment:
+        PATH: "/opt/homebrew/bin:{{ ansible_env.PATH }}"
+      loop: "{{ node_versions }}"
+
+    - name: Set default Node.js version
+      ansible.builtin.shell: |
+        eval "$(fnm env)"
+        fnm default {{ node_versions[0] }}
+      args:
+        executable: /bin/zsh
+      environment:
+        PATH: "/opt/homebrew/bin:{{ ansible_env.PATH }}"
+
+    # --- Pyenv Python versions ---
+
+    - name: Install Python versions via pyenv
+      ansible.builtin.shell: |
+        eval "$(pyenv init -)"
+        pyenv install -s {{ item }}
+      args:
+        executable: /bin/zsh
+      environment:
+        PYENV_ROOT: "{{ ansible_env.HOME }}/.pyenv"
+        PATH: "{{ ansible_env.HOME }}/.pyenv/bin:{{ ansible_env.PATH }}"
+      loop: "{{ pyenv_versions }}"
+
+    # --- Rust ---
+
+    - name: Check if Rust is installed
+      ansible.builtin.stat:
+        path: "{{ ansible_env.HOME }}/.cargo/bin/rustc"
+      register: rust_check
+
+    - name: Install Rust toolchain
+      ansible.builtin.shell: |
+        rustup-init -y --no-modify-path
+      when: not rust_check.stat.exists
+
+    # --- VS Code extensions ---
+
+    - name: Install VS Code extensions
+      ansible.builtin.shell: |
+        code --install-extension {{ item }} --force
+      loop: "{{ vscode_extensions }}"
+      ignore_errors: true
+
+    # --- fzf key bindings ---
+
+    - name: Install fzf key bindings and completion
+      ansible.builtin.shell: |
+        /opt/homebrew/opt/fzf/install --all --no-bash --no-fish
+      args:
+        creates: "{{ ansible_env.HOME }}/.fzf.zsh"
+
+    # --- Git global config ---
+
+    - name: Set git default branch
+      community.general.git_config:
+        name: init.defaultBranch
+        scope: global
+        value: main
+
+    - name: Set git pull rebase
+      community.general.git_config:
+        name: pull.rebase
+        scope: global
+        value: "true"
+
+    - name: Set git delta as pager
+      community.general.git_config:
+        name: core.pager
+        scope: global
+        value: delta
+
+    - name: Set delta side-by-side
+      community.general.git_config:
+        name: delta.side-by-side
+        scope: global
+        value: "true"
+
+    - name: Set delta line numbers
+      community.general.git_config:
+        name: delta.line-numbers
+        scope: global
+        value: "true"
+
+    # --- macOS defaults ---
+
+    - name: Show hidden files in Finder
+      community.general.osx_defaults:
+        domain: com.apple.finder
+        key: AppleShowAllFiles
+        type: bool
+        value: true
+
+    - name: Show path bar in Finder
+      community.general.osx_defaults:
+        domain: com.apple.finder
+        key: ShowPathbar
+        type: bool
+        value: true
+
+    - name: Show status bar in Finder
+      community.general.osx_defaults:
+        domain: com.apple.finder
+        key: ShowStatusBar
+        type: bool
+        value: true
+
+    - name: Show file extensions
+      community.general.osx_defaults:
+        domain: NSGlobalDomain
+        key: AppleShowAllExtensions
+        type: bool
+        value: true
+
+    - name: Set key repeat rate
+      community.general.osx_defaults:
+        domain: NSGlobalDomain
+        key: KeyRepeat
+        type: int
+        value: 2
+
+    - name: Set initial key repeat delay
+      community.general.osx_defaults:
+        domain: NSGlobalDomain
+        key: InitialKeyRepeat
+        type: int
+        value: 15
+
+    - name: Disable natural scrolling
+      community.general.osx_defaults:
+        domain: NSGlobalDomain
+        key: com.apple.swipescrolldirection
+        type: bool
+        value: false
+
+    - name: Enable tap to click
+      community.general.osx_defaults:
+        domain: com.apple.AppleMultitouchTrackpad
+        key: Clicking
+        type: bool
+        value: true
+
+    - name: Set Dock auto-hide
+      community.general.osx_defaults:
+        domain: com.apple.dock
+        key: autohide
+        type: bool
+        value: true
+
+    - name: Set Dock icon size
+      community.general.osx_defaults:
+        domain: com.apple.dock
+        key: tilesize
+        type: float
+        value: 48
+
+    - name: Minimize windows to application icon
+      community.general.osx_defaults:
+        domain: com.apple.dock
+        key: minimize-to-application
+        type: bool
+        value: true
+
+    - name: Disable Dock bounce
+      community.general.osx_defaults:
+        domain: com.apple.dock
+        key: no-bouncing
+        type: bool
+        value: true
+
+    - name: Enable three-finger drag
+      community.general.osx_defaults:
+        domain: com.apple.AppleMultitouchTrackpad
+        key: TrackpadThreeFingerDrag
+        type: bool
+        value: true
+
+    - name: Take screenshots as PNG
+      community.general.osx_defaults:
+        domain: com.apple.screencapture
+        key: type
+        type: string
+        value: png
+
+    - name: Save screenshots to Desktop
+      community.general.osx_defaults:
+        domain: com.apple.screencapture
+        key: location
+        type: string
+        value: "{{ ansible_env.HOME }}/Desktop"
+
+    - name: Restart Dock to apply changes
+      ansible.builtin.command: killall Dock
+      changed_when: true
+
+    - name: Restart Finder to apply changes
+      ansible.builtin.command: killall Finder
+      changed_when: true
+
+  post_tasks:
+    - name: Print manual installation reminder
+      ansible.builtin.debug:
+        msg: |
+          ============================================================
+          Setup complete! Here's what to do next:
+          ============================================================
+
+          MANUAL INSTALLS (enterprise/managed apps):
+          - CrowdStrike Falcon (endpoint security)
+          - GlobalProtect VPN
+          - Cisco Jabber
+          - Okta Verify
+          - Microsoft Office (via company portal)
+          - DisplayLink Manager (if using docking station)
+          - Glean
+          - Kafka IDE
+          → Check your company's Self Service / JAMF portal
+
+          POST-SETUP:
+          - Run 'p10k configure' to set up Powerlevel10k prompt
+          - Set up SSH keys: ssh-keygen -t ed25519
+          - Log in to GitHub: gh auth login
+          - Configure AWS: aws configure
+          - Set git user: git config --global user.name/email
+          - Open Rectangle and grant accessibility permissions
+          - Open Karabiner-Elements and approve system extension
+          ============================================================

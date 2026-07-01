@@ -1,0 +1,7 @@
+all:
+  hosts:
+    new_macbook:
+      ansible_host: "{{ target_ip }}"
+      ansible_user: "{{ target_user }}"
+      ansible_connection: ssh
+      ansible_become: false
