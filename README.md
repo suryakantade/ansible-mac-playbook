@@ -1,6 +1,21 @@
-# MacBook Setup Playbook
+# MacBook Setup
 
-Ansible playbook to provision a new MacBook with development tools, applications, and system preferences. Designed to run remotely from another laptop over SSH.
+Ansible playbook to provision a new MacBook with development tools, applications, and system preferences. Run it directly on the new machine with a single command.
+
+## Quick Start
+
+On your new MacBook, open Terminal and run:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/skantade/macbook-setup/main/bootstrap.sh)"
+```
+
+That's it. The bootstrap script handles everything:
+1. Installs Xcode Command Line Tools
+2. Installs Homebrew
+3. Installs Ansible
+4. Clones this repo to `~/.macbook-setup`
+5. Runs the full playbook locally
 
 ## What Gets Installed
 
@@ -21,87 +36,52 @@ Ansible playbook to provision a new MacBook with development tools, applications
 | **Shell** | Oh My Zsh + Powerlevel10k + zsh-autosuggestions + syntax-highlighting |
 | **macOS Prefs** | Fast key repeat, tap to click, Dock auto-hide, show hidden files |
 
-## Prerequisites
-
-### On the controller laptop (where you run Ansible)
-
-```bash
-# Install Ansible
-pip install ansible
-
-# Install required collections
-ansible-galaxy collection install -r requirements.yml
-```
-
-### On the new MacBook (target)
-
-1. Complete the initial macOS setup wizard
-2. Enable Remote Login:
-   - **System Settings → General → Sharing → Remote Login → ON**
-3. Note the IP address:
-   - **System Settings → Network** (or run `ipconfig getifaddr en0`)
-
 ## Usage
 
-### Basic run
+### Run locally (recommended)
+
+If you already have the repo cloned:
 
 ```bash
+cd ~/.macbook-setup
+ansible-playbook site.yml \
+  -e target_ip=127.0.0.1 \
+  -e target_user=$(whoami) \
+  --connection=local
+```
+
+### Run remotely from another laptop
+
+If you prefer to provision from a different machine over SSH:
+
+```bash
+# On the new MacBook: enable Remote Login
+#   System Settings → General → Sharing → Remote Login → ON
+
+# On the controller laptop:
 ansible-playbook site.yml \
   -e target_ip=192.168.1.100 \
   -e target_user=skantade \
   --ask-pass
 ```
 
-### With sudo password (for system-level changes)
-
-```bash
-ansible-playbook site.yml \
-  -e target_ip=192.168.1.100 \
-  -e target_user=skantade \
-  --ask-pass \
-  --ask-become-pass
-```
-
-### Using SSH key instead of password
-
-```bash
-# First copy your SSH key to the new Mac
-ssh-copy-id skantade@192.168.1.100
-
-# Then run without --ask-pass
-ansible-playbook site.yml \
-  -e target_ip=192.168.1.100 \
-  -e target_user=skantade
-```
-
-### Run specific sections only (using tags)
-
-```bash
-# Only install CLI tools
-ansible-playbook site.yml \
-  -e target_ip=192.168.1.100 \
-  -e target_user=skantade \
-  --tags cli
-
-# Only configure macOS defaults
-ansible-playbook site.yml \
-  -e target_ip=192.168.1.100 \
-  -e target_user=skantade \
-  --tags macos
-```
-
 ### Dry run (check what would change)
 
 ```bash
 ansible-playbook site.yml \
-  -e target_ip=192.168.1.100 \
-  -e target_user=skantade \
+  -e target_ip=127.0.0.1 \
+  -e target_user=$(whoami) \
+  --connection=local \
   --check --diff
 ```
 
-### Run locally on the same machine
+### Re-run after updating the repo
+
+The playbook is idempotent — safe to re-run anytime. Pull the latest changes and run again:
 
 ```bash
+cd ~/.macbook-setup
+git pull
 ansible-playbook site.yml \
   -e target_ip=127.0.0.1 \
   -e target_user=$(whoami) \
@@ -112,28 +92,29 @@ ansible-playbook site.yml \
 
 ### Add or remove packages
 
-Edit `vars/packages.yml` — packages are organized by category. Comment out or remove any you don't need.
+Edit `vars/packages.yml` — packages are organized by category. Comment out or remove anything you don't need, or add new ones.
 
 ### Skip enterprise apps
 
-The playbook does NOT install enterprise/managed apps (CrowdStrike, GlobalProtect, Okta Verify, Microsoft Office, etc.). These must be installed through your company's JAMF/Self Service portal.
+The playbook does NOT install enterprise/managed apps (CrowdStrike, GlobalProtect, Okta Verify, Microsoft Office, etc.). Install these through your company's JAMF/Self Service portal after the playbook runs.
 
 ### macOS preferences
 
-System preferences are set in the `macOS defaults` section of `site.yml`. Common tweaks:
+System preferences are configured in the `macOS defaults` section of `site.yml`:
 - Key repeat speed
-- Dock behavior (auto-hide, icon size)
-- Finder settings (hidden files, path bar)
+- Dock behavior (auto-hide, icon size, no bounce)
+- Finder settings (hidden files, path bar, extensions)
 - Trackpad (tap to click, three-finger drag)
-- Screenshots (format, location)
+- Screenshots (PNG format, save to Desktop)
 
 ## Project Structure
 
 ```
 .
 ├── README.md
+├── bootstrap.sh         # One-liner setup script for new Macs
 ├── ansible.cfg          # Ansible configuration (SSH pipelining, timeouts)
-├── inventory.yml        # Target host definition
+├── inventory.yml        # Target host definition (for remote execution)
 ├── requirements.yml     # Ansible Galaxy dependencies
 ├── site.yml             # Main playbook
 └── vars/
@@ -142,21 +123,39 @@ System preferences are set in the `macOS defaults` section of `site.yml`. Common
 
 ## Troubleshooting
 
+### Bootstrap fails at Xcode CLI Tools
+
+The Xcode installer opens a GUI dialog. Wait for it to complete, then press any key in Terminal to continue.
+
 ### "Permission denied" errors
 
-Homebrew on macOS doesn't need sudo. If you get permission errors for cask installs, the target user may need to be an admin on the Mac.
+Homebrew doesn't need sudo on macOS. If you get permission errors on cask installs, ensure your user is an admin on the Mac.
 
 ### Slow cask installs
 
-Large apps (Android Studio, Docker) download directly — this can take time on slow connections. The playbook is idempotent, so you can safely re-run if it times out.
+Large apps (Android Studio, Docker) download directly — this can be slow. The playbook is idempotent, so re-run safely if it times out.
 
 ### App already exists
 
-If an app was already installed manually (not via Homebrew), the cask install may skip it. Use `brew install --cask --force <app>` to override.
+If an app was installed manually (not via Homebrew), the cask install may skip it. To force: `brew install --cask --force <app>`.
 
-### SSH connection refused
+### Bootstrap script can't be fetched (private repo)
 
-Make sure Remote Login is enabled on the target Mac and that you can `ssh user@ip` manually first.
+If the repo is private, you need to authenticate first:
+
+```bash
+# Install Xcode CLI tools and Homebrew manually, then:
+brew install git
+git clone https://github.com/skantade/macbook-setup.git ~/.macbook-setup
+cd ~/.macbook-setup
+./bootstrap.sh
+```
+
+Or use a GitHub PAT:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://<PAT>@raw.githubusercontent.com/skantade/macbook-setup/main/bootstrap.sh)"
+```
 
 ## Post-Setup Checklist
 
@@ -166,7 +165,7 @@ After the playbook completes:
 - [ ] Generate SSH keys: `ssh-keygen -t ed25519`
 - [ ] Authenticate GitHub CLI: `gh auth login`
 - [ ] Configure AWS CLI: `aws configure`
-- [ ] Set git identity: `git config --global user.name "Your Name"` / `user.email`
+- [ ] Set git identity: `git config --global user.name "Your Name"` and `user.email`
 - [ ] Open Rectangle → grant Accessibility permissions
 - [ ] Open Karabiner-Elements → approve system extension
 - [ ] Sign in to browsers, Slack, Zoom, Spotify, etc.
