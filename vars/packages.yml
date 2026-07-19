@@ -1,7 +1,5 @@
 ---
-# Homebrew taps
-homebrew_taps:
-  - homebrew/cask-fonts
+
 
 # Core CLI tools (frequently used)
 homebrew_packages:
@@ -58,9 +56,7 @@ devops_packages:
   - terraform
   - terraform-docs
   - tfenv
-  - tflint
   - checkov
-  - vault
   - helm
   - k9s
   - kind
@@ -68,7 +64,6 @@ devops_packages:
   - minikube
   - stern
   - dive
-  - docker-completion
   - prometheus
   - okta-aws-cli
   - gh            # GitHub CLI
@@ -90,16 +85,10 @@ language_packages:
   - go
   - pyenv
   - python@3.11
-  - openjdk@21
   - maven
   - bazelisk
-  - perl
   - yarn
-  - jsonnet
-  - jsonnet-bundler
   - jupyterlab
-  - fnm           # fast Node version manager
-  - rustup        # Rust toolchain installer
   - cmake
   - protobuf
 
@@ -118,7 +107,6 @@ cask_dev_apps:
   - sublime-text
   - android-studio
   - android-platform-tools
-  - android-sdk
   - postman
   - docker
   - claude-code

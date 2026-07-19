@@ -27,12 +27,6 @@
   tasks:
     # --- Homebrew packages ---
 
-    - name: Add Homebrew taps
-      community.general.homebrew_tap:
-        name: "{{ item }}"
-        state: present
-      loop: "{{ homebrew_taps }}"
-
     - name: Install core CLI tools
       community.general.homebrew:
         name: "{{ homebrew_packages }}"
@@ -69,61 +63,46 @@
       community.general.homebrew_cask:
         name: "{{ cask_dev_apps }}"
         state: present
-        install_options: "no-quarantine"
 
     - name: Install productivity & design apps (cask)
       community.general.homebrew_cask:
         name: "{{ cask_productivity_apps }}"
         state: present
-        install_options: "no-quarantine"
-
-    - name: Install system utilities (cask)
-      community.general.homebrew_cask:
-        name: "{{ cask_system_apps }}"
-        state: present
-        install_options: "no-quarantine"
 
     - name: Install browsers (cask)
       community.general.homebrew_cask:
         name: "{{ cask_browser_apps }}"
         state: present
-        install_options: "no-quarantine"
 
     - name: Install communication apps (cask)
       community.general.homebrew_cask:
         name: "{{ cask_communication_apps }}"
         state: present
-        install_options: "no-quarantine"
 
     - name: Install media apps (cask)
       community.general.homebrew_cask:
         name: "{{ cask_media_apps }}"
         state: present
-        install_options: "no-quarantine"
 
     - name: Install other tools (cask)
       community.general.homebrew_cask:
         name: "{{ cask_other_apps }}"
         state: present
-        install_options: "no-quarantine"
 
     - name: Install fonts (cask)
       community.general.homebrew_cask:
         name: "{{ cask_fonts }}"
         state: present
-        install_options: "no-quarantine"
 
     - name: Install JetBrains IDEs (cask)
       community.general.homebrew_cask:
         name: "{{ cask_jetbrains_apps }}"
         state: present
-        install_options: "no-quarantine"
 
     - name: Install Java 8 (Zulu)
       community.general.homebrew_cask:
         name: "{{ cask_java }}"
         state: present
-        install_options: "no-quarantine"
 
     # --- Oh My Zsh & shell config ---
 
